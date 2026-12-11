@@ -237,7 +237,7 @@ def crumbs(items):
     return "".join(parts)
 
 
-def quote_form():
+def quote_form(page_name="Contact"):
     services = [
         "Kitchen renovation",
         "Bathroom renovation",
@@ -266,13 +266,18 @@ def quote_form():
     return f"""<form class="form-card" data-quote-form action="#" method="post">
   <h2>Request a quote</h2>
   <p class="fine">Share a few details and we will follow up.</p>
+  <input type="hidden" name="_subject" value="New quote request - Kelleher Renovations website">
+  <input type="hidden" name="_template" value="table">
+  <input type="hidden" name="_captcha" value="false">
+  <input type="hidden" name="page" value="{html.escape(page_name, quote=True)}">
+  <p class="hp-field"><label>Leave this empty <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></p>
   <div class="form-grid two">
     <label>Name <input name="name" autocomplete="name" required></label>
     <label>Phone <input name="phone" type="tel" autocomplete="tel" required></label>
     <label>Email <input name="email" type="email" autocomplete="email" required></label>
     <label>City or town <input name="city" autocomplete="address-level2" placeholder="North Fort Myers"></label>
     <label>Project type
-      <select name="type" required>
+      <select name="project_type" required>
         <option value="">Choose one</option>
         <option>Renovation</option>
         <option>Handyman</option>
