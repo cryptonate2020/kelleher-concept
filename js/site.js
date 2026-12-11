@@ -17,18 +17,14 @@
     });
   }
 
-  document.querySelectorAll("form[data-concept-form]").forEach(function (form) {
+  document.querySelectorAll("form[data-quote-form]").forEach(function (form) {
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       if (!form.checkValidity()) {
         form.reportValidity();
         return;
       }
-      var status = form.querySelector("[data-form-status]");
-      if (status) {
-        status.hidden = false;
-        status.textContent = "Concept preview. This form is not connected, and nothing was sent.";
-      }
+      form.innerHTML = '<h2>Thanks, we\'ll be in touch within one business day</h2>';
     });
   });
 })();

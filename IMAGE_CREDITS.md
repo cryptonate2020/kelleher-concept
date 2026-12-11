@@ -1,6 +1,6 @@
 # Image credits
 
-Downloaded 9 December 2026 for this private concept mockup. Kelleher photos and the logo come from the public Squarespace site at https://www.kelleherrenovations.com/. Stock frames are labeled in the HTML with `<!-- STOCK image: see IMAGE_CREDITS.md -->` and a visible “Stock photo” tag.
+Photo sources for this repository. Kelleher photos and the logo come from the public Squarespace site at https://www.kelleherrenovations.com/. This file is not linked from the pages. Stock photos are not labeled on the site.
 
 ## Kelleher Renovations (their own files)
 
@@ -39,7 +39,7 @@ Downloaded 9 December 2026 for this private concept mockup. Kelleher photos and 
 | assets/photos/team.jpg | kr fam.png |
 | assets/photos/family-four.jpg | IMG_4340.jpg |
 
-A low-resolution `flooring.jpg` from the same gallery was downloaded and not used. Instagram-style posts with meme text, holiday snapshots, and personal photos were also left out of the mockup.
+A low-resolution `flooring.jpg` from the same gallery was downloaded and not used. Instagram-style posts with meme text, holiday snapshots, and personal photos were also left out.
 
 ## Stock (swap these later)
 
@@ -47,4 +47,4 @@ A low-resolution `flooring.jpg` from the same gallery was downloaded and not use
 | --- | --- | --- | --- |
 | assets/stock/home-office.jpg | Pexels photo 1957477, https://images.pexels.com/photos/1957477/pexels-photo-1957477.jpeg | [Pexels License](https://www.pexels.com/license/) | Not stored in the file. The Pexels page returned 403 from this environment, so the name was not retrieved. |
 
-The home-office photo is the only stock image on the site. Closet photos are Kelleher’s. A garage-conversion frame is an empty placeholder: candidates that downloaded were a living room, a dark auto shop, a pool house, or unrelated interiors, so none were used.
+The home-office photo is the only stock image on the site. Closet photos are Kelleher’s. The garage-conversion section uses a Kelleher flooring photo rather than a stock garage, because none of the downloaded candidates were a conversion.

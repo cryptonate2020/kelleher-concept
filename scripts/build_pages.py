@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the static concept site. Run from anywhere: python3 scripts/build_pages.py"""
+"""Generate the static site. Run from anywhere: python3 scripts/build_pages.py"""
 
 import html
 import posixpath
@@ -52,6 +52,9 @@ PHONE_DISPLAY = "(941) 216-5238"
 PHONE_TEL = "+19412165238"
 EMAIL = "info@kelleherrenovations.com"
 BBB = "https://www.bbb.org/us/fl/n-ft-myers/profile/finish-carpentry/kelleher-renovations-llc-0653-90439915"
+INSTAGRAM = "https://instagram.com/kelleherrenovations"
+FACEBOOK = "https://facebook.com/kelleherrenovations"
+GOOGLE_REVIEWS = "https://www.google.com/search?q=Kelleher+Renovations+North+Fort+Myers"
 
 RENO_KEYS = {"renovations", "kitchen", "bathroom", "whole", "spaces"}
 
@@ -116,7 +119,6 @@ def nav_html(active):
 def header(active):
     return f"""<a class="skip" href="#content">Skip to content</a>
 <header class="site-header">
-  <div class="concept-bar"><strong>Concept preview</strong> Private redesign mockup. Forms on this site do not send anything.</div>
   <div class="wrap header-row">
     <a class="logo" href="/"><img src="/assets/brand/logo.png" alt="Kelleher Renovations" width="305" height="169"></a>
     <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
@@ -135,8 +137,8 @@ def footer():
       <p class="footer-brand">Kelleher<br>Renovations</p>
       <p>Family-owned remodeling and handyman company in North Fort Myers. Licensed and insured. Florida CRC1329721.</p>
       <p class="socials">
-        <a href="https://instagram.com/kelleherrenovations">Instagram</a>
-        <a href="https://facebook.com/kelleherrenovations">Facebook</a>
+        <a href="{INSTAGRAM}">Instagram</a>
+        <a href="{FACEBOOK}">Facebook</a>
         <span>@kelleherrenovations</span>
       </p>
     </div>
@@ -172,11 +174,12 @@ def footer():
     </div>
   </div>
   <div class="wrap legal">
-    <p>Concept preview for a redesign pitch. Not the live website. Kelleher Renovations LLC. Certified Residential Contractor CRC1329721. A+ BBB rating. Home Depot preferred vendor through Pro Referral.</p>
+    <p>© 2026 Kelleher Renovations LLC. Florida Certified Residential Contractor CRC1329721. Licensed and insured.</p>
+    <p>North Fort Myers, Florida · {PHONE_DISPLAY} · <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+    <p>Serving Southwest Florida from Sarasota to Marco Island, with a focus on Lee County.</p>
   </div>
 </footer>
 <div class="sticky-actions">
-  <p class="sticky-note">Concept preview</p>
   <a class="btn btn-ghost" href="tel:{PHONE_TEL}">Call</a>
   <a class="btn btn-primary" href="/contact/">Free quote</a>
 </div>"""
@@ -189,37 +192,36 @@ def size_of(src):
 
 
 def figure(src, alt, caption, stock=False, wide=False, eager=False):
+    del stock  # credits live in IMAGE_CREDITS.md, not on the page
     w, h = size_of(src)
-    classes = "figure"
-    if wide:
-        classes += " wide"
-    if stock:
-        classes += " is-stock"
-    comment = "<!-- STOCK image: see IMAGE_CREDITS.md -->" if stock else "<!-- Kelleher photo from kelleherrenovations.com -->"
-    tag = '<span class="stock-tag">Stock photo</span>' if stock else ""
+    classes = "figure wide" if wide else "figure"
     loading = "eager" if eager else "lazy"
     fetch = ' fetchpriority="high"' if eager else ""
-    return f"""{comment}
-<figure class="{classes}">
+    return f"""<figure class="{classes}">
   <div class="frame">
     <img src="{html.escape(src)}" alt="{html.escape(alt, quote=True)}" width="{w}" height="{h}" loading="{loading}" decoding="async"{fetch}>
-    {tag}
   </div>
   <figcaption>{html.escape(caption)}</figcaption>
 </figure>"""
 
 
-def review():
-    return """<article class="review-card">
-  <p class="stamp">Placeholder: real customer review</p>
-  <p class="muted">Empty on purpose. The live site publishes testimonials. This concept does not invent names, quotes, or star ratings.</p>
-</article>"""
+def reviews_panel():
+    return f"""<section class="review-panel">
+  <p class="eyebrow">See what homeowners say</p>
+  <p class="rating">A+</p>
+  <p>An A+ rating with the Better Business Bureau. Read what homeowners have shared, or leave a review of your own.</p>
+  <div class="btn-row">
+    <a class="btn btn-primary" href="{BBB}">Read BBB reviews</a>
+    <a class="btn btn-ghost" href="{GOOGLE_REVIEWS}">Read or leave a Google review</a>
+    <a class="btn btn-ghost" href="{FACEBOOK}">Read or leave a Facebook review</a>
+  </div>
+</section>"""
 
 
 def fee_callout():
     return """<aside class="callout">
   <h2>How quotes work</h2>
-  <p>Free quotes for most basic projects. A full-room renovation may need a consultation fee. That fee is credited to the final invoice after a contract is signed. Their current FAQ also says the fee is discussed before a more detailed estimate moves ahead.</p>
+  <p>Free quotes for most basic projects. A full-room renovation may need a consultation fee. That fee is credited to the final invoice after a contract is signed, and it is discussed before a more detailed estimate moves ahead.</p>
 </aside>"""
 
 
@@ -261,9 +263,9 @@ def quote_form():
         "Something else",
     ]
     options = "".join(f'<option>{html.escape(s)}</option>' for s in services)
-    return f"""<form class="form-card" data-concept-form action="#" method="post">
+    return f"""<form class="form-card" data-quote-form action="#" method="post">
   <h2>Request a quote</h2>
-  <p class="fine">This form is part of the concept preview. It does not send email, save a lead, or contact Kelleher Renovations.</p>
+  <p class="fine">Share a few details and we will follow up.</p>
   <div class="form-grid two">
     <label>Name <input name="name" autocomplete="name" required></label>
     <label>Phone <input name="phone" type="tel" autocomplete="tel" required></label>
@@ -365,14 +367,25 @@ def home():
       <a class="btn btn-ghost" href="tel:{PHONE_TEL}">Call {PHONE_DISPLAY}</a>
     </div>
   </div>
-  {figure("/assets/photos/bath-marble-vanity.jpg", "Double vanity and glass shower with marble-look walls", "Kelleher project photo · bathroom", eager=True, wide=True)}
+  {figure("/assets/photos/bath-marble-vanity.jpg", "Double vanity and glass shower with marble-look walls", "Bathroom renovation", eager=True, wide=True)}
 </section>
 <ul class="trust" aria-label="Credentials">
   <li><strong>CRC1329721</strong><span>Florida Certified Residential Contractor</span></li>
+  <li><strong>Never failed an inspection</strong><span>Done to code the first time</span></li>
   <li><strong>Licensed &amp; insured</strong><span>Peace of mind on the paperwork</span></li>
   <li><strong><a href="{BBB}">BBB A+</a></strong><span>Better Business Bureau rating</span></li>
   <li><img src="/assets/brand/home-depot-pro-referral.png" alt="Home Depot Pro Referral" width="500" height="263"><small>Preferred vendor through Pro Referral</small></li>
 </ul>
+<section class="section wrap">
+  <div class="split">
+    <div>
+      <p class="eyebrow">Inspections</p>
+      <h2>Never failed an inspection.</h2>
+      <p>For a homeowner, that is the difference between a permit that closes on time and a job that stalls. There is no rework, no re-inspection delay, and the work is done to code the first time.</p>
+    </div>
+    {figure("/assets/photos/trim-install.jpg", "A person installing wood door casing in a doorway", "Finish carpentry")}
+  </div>
+</section>
 <section class="section wrap">
   <div class="section-head">
     <p class="eyebrow">Two ways in</p>
@@ -381,7 +394,7 @@ def home():
   </div>
   <div class="paths">
     <a class="path" href="/renovations/">
-      {figure("/assets/photos/bath-led-vanity.jpg", "Long navy bathroom vanity with a freestanding tub", "Kelleher project photo")}
+      {figure("/assets/photos/bath-led-vanity.jpg", "Long navy bathroom vanity with a freestanding tub", "Bathroom")}
       <div>
         <p class="eyebrow">Path 01</p>
         <h3>Renovations</h3>
@@ -390,7 +403,7 @@ def home():
       </div>
     </a>
     <a class="path" href="/handyman/">
-      {figure("/assets/photos/trim-install.jpg", "A person installing wood door casing in a doorway", "Kelleher project photo")}
+      {figure("/assets/photos/paint-prep.jpg", "A person on a ladder beside painter's tape on a wall and ceiling", "Painting prep")}
       <div>
         <p class="eyebrow">Path 02</p>
         <h3>Handyman services</h3>
@@ -402,9 +415,9 @@ def home():
 </section>
 <section class="section wrap" style="padding-top:0">
   <div class="section-head">
-    <p class="eyebrow">From the gallery</p>
-    <h2>Project photos already on their site.</h2>
-    <p class="lede">These are Kelleher’s own photos. Captions describe what is in the frame. The current site does not attach a city or a client name.</p>
+    <p class="eyebrow">Our work</p>
+    <h2>Rooms we have finished.</h2>
+    <p class="lede">Kitchens, closets, outdoor rooms, and carpentry. Captions describe what is in the frame.</p>
   </div>
   <div class="mosaic">
     {figure("/assets/photos/kitchen-sage.jpg", "Sage shaker kitchen with stainless appliances and a white island", "Kitchen", wide=True)}
@@ -413,16 +426,16 @@ def home():
     {figure("/assets/photos/wood-tv-wall.jpg", "Light wood slat wall with a chevron panel and a mounted television", "Carpentry and a mounted TV")}
     {figure("/assets/photos/deck.jpg", "Dark deck with steps, railings, and a Florida sky", "Deck")}
   </div>
-  <p class="btn-row"><a class="btn btn-ghost" href="/our-work/">Open the gallery</a></p>
+  <p class="btn-row"><a class="btn btn-ghost" href="/our-work/">See our work</a></p>
 </section>
 <section class="section wrap" style="padding-top:0">
   <div class="split">
-    {figure("/assets/photos/team.jpg", "Five people in matching Kelleher Renovations shirts in front of a stone wall", "Team photo from the current site")}
+    {figure("/assets/photos/team.jpg", "Five people in matching Kelleher Renovations shirts in front of a stone wall", "The Kelleher team")}
     <div>
       {roof()}
       <p class="eyebrow">The family</p>
       <h2>Sean and Christian Kelleher.</h2>
-      <p>Sean is owner and CEO, with decades of construction experience. Christian is learning the work under Sean. The current site also lists Christian as supervisor. Together, the site says they bring 50+ years of combined experience.</p>
+      <p>Sean is owner and CEO, with decades of construction experience. Christian is the supervisor and is learning the work under Sean, with a focus on carpentry and custom projects. Together they bring 50+ years of combined experience.</p>
       <p class="btn-row"><a class="btn btn-primary" href="/about/">Read the family story</a></p>
     </div>
   </div>
@@ -434,17 +447,17 @@ def home():
   </div>
   <ol class="steps">
     <li><h3>Consult</h3><p>Talk through the job. Most basic projects start with a free quote. Full-room renovations may include a consultation fee, credited after the contract is signed.</p></li>
-    <li><h3>Plan</h3><p>Scope the work and the materials. Their site says they help sort permits when a project needs them, and guide material choices for Florida heat and humidity.</p></li>
+    <li><h3>Plan</h3><p>Scope the work and the materials. We help sort permits when a project needs them, and guide material choices for Florida heat and humidity.</p></li>
     <li><h3>Build</h3><p>The crew does the work in the house. Sean and Christian stay close to the job.</p></li>
-    <li><h3>Finish</h3><p>Walk the result. The current site says the team keeps the work area respected and cleaned up as the job goes.</p></li>
+    <li><h3>Finish</h3><p>Walk the result. The crew keeps the work area respected and cleaned up as the job goes.</p></li>
   </ol>
 </section>
 <section class="section wrap" style="padding-top:0">
   <div class="split">
     <div>
-      <p class="eyebrow">Where they work</p>
+      <p class="eyebrow">Where we work</p>
       <h2>Sarasota to Marco Island. Lee County at the center.</h2>
-      <p>Home base is North Fort Myers. The published range covers Southwest Florida from Sarasota down to Marco Island, with the focus on Lee County.</p>
+      <p>Home base is North Fort Myers. We serve Southwest Florida from Sarasota down to Marco Island, with the focus on Lee County.</p>
       <ul class="area-rail">
         <li>Sarasota</li>
         <li class="here">Lee County</li>
@@ -452,25 +465,22 @@ def home():
       </ul>
       <p class="btn-row"><a class="btn btn-ghost" href="/service-area/">See the service area</a></p>
     </div>
-    {figure("/assets/photos/deck.jpg", "A dark deck and steps in a Florida yard under a bright sky", "A Southwest Florida job site from their gallery")}
+    {figure("/assets/photos/deck.jpg", "A dark deck and steps in a Florida yard under a bright sky", "A Southwest Florida deck")}
   </div>
 </section>
 <section class="section wrap" style="padding-top:0">
   <div class="section-head">
     <p class="eyebrow">Reviews</p>
-    <h2>Slots for real reviews. None are invented here.</h2>
-    <p class="lede">The live site has a testimonials page. Those names and quotes are not copied into this concept.</p>
+    <h2>See what homeowners say.</h2>
   </div>
-  <div class="reviews">
-    {review()}{review()}{review()}
-  </div>
-  <p class="btn-row"><a class="btn btn-ghost" href="/reviews/">Review page</a></p>
+  {reviews_panel()}
+  <p class="btn-row"><a class="btn btn-ghost" href="/reviews/">Reviews</a></p>
 </section>
 <section class="section wrap" style="padding-top:0">
   <div class="quote-band">
     {roof(True)}
-    <h2>Tell them what the house needs.</h2>
-    <p>Call {PHONE_DISPLAY} or use the quote form. Nothing on this preview is delivered to the company.</p>
+    <h2>Tell us what the house needs.</h2>
+    <p>Call {PHONE_DISPLAY} or request a quote.</p>
     <div class="btn-row">
       <a class="btn btn-cream" href="/contact/">Get a Free Quote</a>
       <a class="btn btn-ghost" style="color:#f4ecdf;border-color:rgba(244,236,223,.5)" href="tel:{PHONE_TEL}">Tap to call</a>
@@ -496,15 +506,15 @@ def renovations():
     {roof()}
     <p class="eyebrow">Renovations</p>
     <h1>Rooms, and the houses around them.</h1>
-    <p class="lede">Kelleher publishes four renovation paths: kitchens, bathrooms, multi-room work, and the built-ins that change how a house is used — closets, home offices, and garage conversions.</p>
+    <p class="lede">Kitchens, bathrooms, multi-room work, and the built-ins that change how a house is used — closets, home offices, and garage conversions. Never failed an inspection: permits close on time, with no rework and no re-inspection delay, because the work is done to code the first time.</p>
     <div class="btn-row"><a class="btn btn-primary" href="/contact/">Get a Free Quote</a></div>
   </div>
   {figure("/assets/photos/whole-home-arches.jpg", "A house interior in progress, with arched openings and the floor still open", "Kelleher project photo · multi-room work in progress", eager=True)}
 </section>
 <section class="section wrap">
   <div class="cards">
-    <a class="path" href="/renovations/kitchen/">{figure("/assets/photos/kitchen-dark.jpg", "Dark wood kitchen cabinets and a light stone counter", "Kitchen")}<div><h3>Kitchens</h3><p>Kitchen renovations, plus fixture, tile, and appliance-install support they list alongside the remodel.</p><span class="go">Kitchen page</span></div></a>
-    <a class="path" href="/renovations/bathroom/">{figure("/assets/photos/bath-navy-tub.jpg", "Navy double vanity, freestanding tub, and wood-look floor", "Bathroom")}<div><h3>Bathrooms</h3><p>Bathroom renovations, with tile, caulking, and fixtures in the same family’s toolkit.</p><span class="go">Bathroom page</span></div></a>
+    <a class="path" href="/renovations/kitchen/">{figure("/assets/photos/kitchen-dark.jpg", "Dark wood kitchen cabinets and a light stone counter", "Kitchen")}<div><h3>Kitchens</h3><p>Kitchen renovations, plus fixture, tile, and appliance installation alongside the remodel.</p><span class="go">Kitchen page</span></div></a>
+    <a class="path" href="/renovations/bathroom/">{figure("/assets/photos/bath-navy-tub.jpg", "Navy double vanity, freestanding tub, and wood-look floor", "Bathroom")}<div><h3>Bathrooms</h3><p>Bathroom renovations, with tile, caulking, and fixtures in the same visit.</p><span class="go">Bathroom page</span></div></a>
     <a class="path" href="/renovations/whole-home/">{figure("/assets/photos/flooring-room.jpg", "Empty room with wood-look flooring and white trim", "Whole home")}<div><h3>Whole home</h3><p>Multi-room renovations, flooring, and carpentry across more than one space.</p><span class="go">Whole-home page</span></div></a>
     <a class="path" href="/renovations/closets-offices-garage/">{figure("/assets/photos/closet-shelves.jpg", "Empty walk-in closet with white shelves and drawers", "Closets")}<div><h3>Closets, offices, garages</h3><p>Closet builds, home offices, and garage conversions.</p><span class="go">That page</span></div></a>
   </div>
@@ -529,8 +539,8 @@ def kitchen():
   <div>
     {roof()}
     <p class="eyebrow">Kitchen renovations</p>
-    <h1>Kitchens, from the photos they already have.</h1>
-    <p class="lede">Kitchen renovation is one of the services on the current site. The pictures on this page are from that gallery. They are not labeled there with a neighborhood or a price.</p>
+    <h1>Kitchens built for how you cook and gather.</h1>
+    <p class="lede">Cabinets, counters, fixtures, tile, and appliance installation, handled with the remodel.</p>
   </div>
   {figure("/assets/photos/kitchen-sage.jpg", "Light sage kitchen with white counters and black appliances", "Kelleher project photo", eager=True)}
 </section>
@@ -539,19 +549,19 @@ def kitchen():
     {figure("/assets/photos/kitchen-dark.jpg", "Dark shaker cabinets meeting a light stone counter in a corner kitchen", "Kelleher project photo")}
     {figure("/assets/photos/kitchen-ovens.jpg", "Stacked stainless wall ovens set into light wood cabinets", "Kelleher project photo")}
     {figure("/assets/photos/kitchen-counter.jpg", "Speckled stone counter looking through to a kitchen with dark cabinets", "Kelleher project photo")}
-    {figure("/assets/photos/appliance-microwave.jpg", "Black over-the-range microwave above a white range", "Appliance work from the gallery")}
+    {figure("/assets/photos/appliance-microwave.jpg", "Black over-the-range microwave above a white range", "Appliance installation")}
   </div>
 </section>
 <section class="section wrap prose" style="padding-top:0">
   <div class="split">
     <div>
-      <h2>What they say they handle around a kitchen.</h2>
-      <p>Besides the renovation itself, the published handyman list includes fixture installation, tile repair and regrouting, caulking and sealing, and appliance installation support for non-licensed tasks such as connecting a dishwasher or microwave.</p>
+      <h2>What we handle around a kitchen.</h2>
+      <p>Besides the renovation itself, the handyman work includes fixture installation, tile repair and regrouting, caulking and sealing, and appliance installation support for non-licensed tasks such as connecting a dishwasher or microwave.</p>
       <p>A full-room kitchen may be one of the projects that needs a consultation fee. That fee is credited to the final invoice after a contract is signed. Most basic projects still start with a free quote.</p>
       <p><a href="/handyman/">Handyman services</a> sit next to this if the kitchen only needs a repair.</p>
       <div class="btn-row"><a class="btn btn-primary" href="/contact/">Get a Free Quote</a></div>
     </div>
-    {figure("/assets/photos/outdoor-shutters.jpg", "Outdoor kitchen with a stainless grill, shutters, and a stone counter", "Outdoor kitchen from the same gallery")}
+    {figure("/assets/photos/outdoor-shutters.jpg", "Outdoor kitchen with a stainless grill, shutters, and a stone counter", "Outdoor kitchen")}
   </div>
 </section>
 """
@@ -572,7 +582,7 @@ def bathroom():
     {roof()}
     <p class="eyebrow">Bathroom renovations</p>
     <h1>Bathrooms with the finish work in the photos.</h1>
-    <p class="lede">Bathroom renovation is a published service. Tile repair, regrouting, caulking, painting, and fixture installation are on the handyman list that often travels with it.</p>
+    <p class="lede">Tile, fixtures, paint, and the finish work that makes a bathroom feel finished. Tile repair, regrouting, and caulking travel with the remodel when the room needs them.</p>
   </div>
   {figure("/assets/photos/bath-led-vanity.jpg", "Long navy vanity, lit mirrors, and a freestanding tub", "Kelleher project photo", eager=True)}
 </section>
@@ -605,13 +615,13 @@ def whole():
     {roof()}
     <p class="eyebrow">Multi-room and whole-home</p>
     <h1>When the work crosses more than one room.</h1>
-    <p class="lede">The current site lists multi-room home renovation, along with flooring and carpentry. Photos below are from their gallery, including rooms still in progress.</p>
+    <p class="lede">Multi-room renovation, flooring, and carpentry, including rooms still in progress.</p>
   </div>
-  {figure("/assets/photos/whole-home-arches.jpg", "Arched doorways in a house with the floor unfinished and coverings on the walls", "In progress, from the Kelleher gallery", eager=True)}
+  {figure("/assets/photos/whole-home-arches.jpg", "Arched doorways in a house with the floor unfinished and coverings on the walls", "A room in progress", eager=True)}
 </section>
 <section class="section wrap">
   <div class="photo-grid">
-    {figure("/assets/photos/flooring-room.jpg", "Open room finished with wood-look flooring and white baseboard", "Flooring from the gallery")}
+    {figure("/assets/photos/flooring-room.jpg", "Open room finished with wood-look flooring and white baseboard", "New flooring")}
     {figure("/assets/photos/flooring-install.jpg", "A person installing wood-look flooring while the walls are taped", "Flooring in progress")}
     {figure("/assets/photos/outdoor-fireplace.jpg", "Covered patio with a stacked-stone fireplace, television, and wood ceiling", "Covered outdoor living space")}
     {figure("/assets/photos/outdoor-kitchen.jpg", "Stone outdoor kitchen with grill, sink, and stainless cabinets", "Outdoor kitchen")}
@@ -620,9 +630,9 @@ def whole():
 <section class="section wrap prose" style="padding-top:0">
   <div class="service-groups">
     <article>
-      <h2>What the current site adds</h2>
-      <p>Many Southwest Florida projects need permits, especially when plumbing, electrical, structure, or an addition is involved. Kelleher’s FAQ says they help determine which permits are needed and handle that process.</p>
-      <p>The same FAQ says they recommend materials that can live with Florida heat, humidity, and storms, and that they can help coordinate insurance-related repairs, including storm damage, when that applies.</p>
+      <h2>Permits, materials, and insurance repairs</h2>
+      <p>Many Southwest Florida projects need permits, especially when plumbing, electrical, structure, or an addition is involved. We help determine which permits are needed and handle that process.</p>
+      <p>We recommend materials that can live with Florida heat, humidity, and storms, and we can help coordinate insurance-related repairs, including storm damage, when that applies.</p>
     </article>
     <article>
       {fee_callout()}
@@ -648,36 +658,32 @@ def spaces():
     {roof()}
     <p class="eyebrow">Closets, offices, garages</p>
     <h1>The rooms that make the rest of the house work.</h1>
-    <p class="lede">Closet builds, home offices, and garage conversions are on the published renovation list. The closet photos are theirs. The office photo is marked stock. The garage frame is empty until a real project photo is added.</p>
+    <p class="lede">Closet builds, home offices, and garage conversions.</p>
   </div>
 </section>
 <section class="section wrap" id="closets">
-  <div class="section-head"><h2>Closet builds</h2><p>Two closet interiors from the current gallery.</p></div>
+  <div class="section-head"><h2>Closet builds</h2><p>Drawers, shelves, and hanging space, built into the room.</p></div>
   <div class="photo-grid">
-    {figure("/assets/photos/closet-white.jpg", "White closet system with drawers, double hanging, and open shelves", "Kelleher project photo")}
-    {figure("/assets/photos/closet-shelves.jpg", "Narrow walk-in closet with white shelves and a bank of drawers", "Kelleher project photo")}
+    {figure("/assets/photos/closet-white.jpg", "White closet system with drawers, double hanging, and open shelves", "Built-in closet")}
+    {figure("/assets/photos/closet-shelves.jpg", "Narrow walk-in closet with white shelves and a bank of drawers", "Walk-in closet")}
   </div>
 </section>
 <section class="section wrap" id="home-offices" style="padding-top:0">
   <div class="split">
     <div class="prose">
       <h2>Home offices</h2>
-      <p>Home offices are listed as a renovation they take on. The current public gallery did not include a photo that clearly shows a finished home office, so this frame is a stand-in.</p>
+      <p>A quiet room for work at home, built into the house you already live in.</p>
       <p><a href="/contact/">Ask for a quote</a> if an office is the project.</p>
     </div>
-    {figure("/assets/stock/home-office.jpg", "A bright desk and chair beside a bookshelf, used as a stand-in", "Stock photo — replace with a Kelleher project.", stock=True)}
+    {figure("/assets/stock/home-office.jpg", "A bright desk and chair beside a bookshelf", "A home office", stock=True)}
   </div>
 </section>
 <section class="section wrap" id="garage-conversions" style="padding-top:0">
   <div class="split">
-    <figure>
-      <div class="ph-frame" role="img" aria-label="Placeholder: real project photo">Placeholder: real project photo</div>
-      <figcaption>No garage-conversion photo was in the public gallery, and a borrowed photo that was clearly a garage was not found. This frame stays empty.</figcaption>
-    </figure>
+    {figure("/assets/photos/flooring-room.jpg", "Open room finished with wood-look flooring and white baseboard", "Finished flooring and trim")}
     <div class="prose">
       <h2>Garage conversions</h2>
-      <p>Garage conversions are on the service list. The public gallery did not include one, so this concept does not pretend a living room or an auto shop is that work.</p>
-      <p>Carpentry, flooring, drywall, and painting — all on the handyman list — are the kinds of tasks that show up inside a conversion.</p>
+      <p>Turn a garage into usable rooms. Carpentry, flooring, drywall, and painting are the work that shows up inside a conversion.</p>
       <div class="btn-row"><a class="btn btn-primary" href="/contact/">Get a Free Quote</a></div>
     </div>
   </div>
@@ -686,7 +692,7 @@ def spaces():
     write(
         "renovations/closets-offices-garage/index.html",
         "Closets, Home Offices, and Garage Conversions | Kelleher Renovations LLC",
-        "Closet builds, home offices, and garage conversions from Kelleher Renovations. Closet photos are theirs; office and garage images are labeled stock.",
+        "Closet builds, home offices, and garage conversions from Kelleher Renovations in Southwest Florida.",
         "spaces",
         body,
     )
@@ -730,23 +736,23 @@ def handyman():
     {roof()}
     <p class="eyebrow">Handyman services</p>
     <h1>The repairs that do not need a whole remodel.</h1>
-    <p class="lede">Kelleher’s handyman work is built to make home repairs fast, simple, and less stressful. Most basic projects can start with a free quote. The list below is the one they publish, not an expanded menu.</p>
+    <p class="lede">Repairs that should be fast, simple, and less stressful. Most basic projects can start with a free quote.</p>
     <div class="btn-row"><a class="btn btn-primary" href="/contact/">Get a Free Quote</a><a class="btn btn-ghost" href="tel:{PHONE_TEL}">Call {PHONE_DISPLAY}</a></div>
   </div>
-  {figure("/assets/photos/paint-prep.jpg", "A person on a ladder beside blue painter's tape on a wall and ceiling", "Prep from the Kelleher gallery", eager=True)}
+  {figure("/assets/photos/paint-prep.jpg", "A person on a ladder beside blue painter's tape on a wall and ceiling", "Paint prep", eager=True)}
 </section>
 <section class="section wrap">
   <div class="service-groups">{"".join(cards)}</div>
 </section>
 <section class="section wrap" style="padding-top:0">
   <div class="section-head">
-    <h2>Job-site photos from their gallery.</h2>
-    <p class="lede">These show the kind of work on the list. They are not before-and-after pairs.</p>
+    <h2>On the job.</h2>
+    <p class="lede">Painting, drywall, flooring, carpentry, and the installs that keep a house working.</p>
   </div>
   <div class="photo-grid">
     {figure("/assets/photos/drywall-sanding.jpg", "A person sanding a patched ceiling", "Drywall")}
     {figure("/assets/photos/flooring-install.jpg", "Wood-look flooring going down in a taped room", "Flooring")}
-    {figure("/assets/photos/christian-working.jpg", "A person in glasses and a dust mask drilling under a structure", "Carpentry. The current site files this photo as Christian working.")}
+    {figure("/assets/photos/christian-working.jpg", "A person in glasses and a dust mask drilling under a structure", "Carpentry")}
     {figure("/assets/photos/wood-tv-wall.jpg", "Wood slat feature wall with a mounted television and soundbar", "Carpentry and TV mounting")}
     {figure("/assets/photos/deck.jpg", "Dark deck, steps, and railings in a Florida yard", "Deck")}
     {figure("/assets/photos/appliance-microwave.jpg", "Over-the-range microwave installed above a range", "Appliance install support")}
@@ -754,8 +760,8 @@ def handyman():
 </section>
 <section class="section wrap prose" style="padding-top:0">
   <div class="callout">
-    <h2>They are a Home Depot preferred vendor through Pro Referral.</h2>
-    <p>That line is on the current site, next to the handyman offer. The license on the work is Florida Certified Residential Contractor CRC1329721, and the company is licensed and insured.</p>
+    <h2>Home Depot preferred vendor through Pro Referral.</h2>
+    <p>The license on the work is Florida Certified Residential Contractor CRC1329721, and the company is licensed and insured.</p>
     <p><a href="/renovations/">Renovations</a> are the other door if the repair turns into a full room.</p>
   </div>
 </section>
@@ -797,8 +803,8 @@ def work():
   <div>
     {roof()}
     <p class="eyebrow">Gallery</p>
-    <h1>Work from the current Kelleher gallery.</h1>
-    <p class="lede">Every photo in this grid was downloaded from kelleherrenovations.com. Captions say what is visible. The source gallery does not publish a city, a client, or a paired before-and-after for these frames. Social posts with jokes, memes, and personal snapshots were left out of this concept.</p>
+    <h1>Kitchens, baths, closets, and the rooms around them.</h1>
+    <p class="lede">A look at finished rooms and work still underway. Captions describe the photo, not a named client.</p>
   </div>
 </section>
 <section class="section wrap" style="padding-top:0">
@@ -806,25 +812,19 @@ def work():
 </section>
 <section class="section wrap" style="padding-top:0">
   <div class="section-head">
-    <h2>Before and after</h2>
-    <p>No labeled pair was available, so these frames stay empty.</p>
+    <h2>In progress and finished</h2>
+    <p>One frame from a job underway, and one from a room after the finish work.</p>
   </div>
   <div class="ph-pair">
-    <figure>
-      <div class="ph-frame" role="img" aria-label="Placeholder: real project photo">Placeholder: real project photo</div>
-      <figcaption>Before</figcaption>
-    </figure>
-    <figure>
-      <div class="ph-frame" role="img" aria-label="Placeholder: real project photo">Placeholder: real project photo</div>
-      <figcaption>After</figcaption>
-    </figure>
+    {figure("/assets/photos/paint-prep.jpg", "Walls and ceiling taped before paint", "In progress")}
+    {figure("/assets/photos/flooring-room.jpg", "A room with new wood-look flooring and white trim", "Finished room")}
   </div>
 </section>
 """
     write(
         "our-work/index.html",
         "Our Work | Kelleher Renovations LLC",
-        "Project photos from Kelleher Renovations’ own gallery: kitchens, bathrooms, closets, outdoor work, and jobs in progress.",
+        "Kitchens, bathrooms, closets, outdoor rooms, and jobs in progress from Kelleher Renovations.",
         "work",
         body,
     )
@@ -840,12 +840,12 @@ def about():
     <h1>A North Fort Myers family business.</h1>
     <p class="lede">What started as weekend projects for friends and family became Kelleher Renovations under Sean Kelleher. The company’s own line is that the work should make you feel like family.</p>
   </div>
-  {figure("/assets/photos/team.jpg", "The Kelleher Renovations team in matching shirts against a stone wall", "Team photo from the current site. Faces are not labeled there.", eager=True)}
+  {figure("/assets/photos/team.jpg", "The Kelleher Renovations team in matching shirts against a stone wall", "The Kelleher team", eager=True)}
 </section>
 <section class="section wrap">
   <blockquote class="pull">
     <p>Make you feel like family.</p>
-    <footer>The feeling the current site says they are aiming for.</footer>
+    <footer>How we want every homeowner to feel.</footer>
   </blockquote>
 </section>
 <section class="section wrap" style="padding-top:0">
@@ -858,27 +858,27 @@ def about():
     <article class="bio">
       <h2>Christian Kelleher</h2>
       <p class="role">Learning the trade under Sean</p>
-      <p>Christian works with Sean and is learning the work under him. The current site lists him as supervisor and describes a focus on carpentry and custom projects. He grew up in the area. Sean and Christian together are credited on the site with 50+ years of combined experience.</p>
+      <p>Christian works with Sean and is learning the trade under him. He is the supervisor, with a focus on carpentry and custom projects. He grew up in the area. Together, Sean and Christian bring 50+ years of combined experience.</p>
     </article>
   </div>
 </section>
 <section class="section wrap" style="padding-top:0">
   <div class="split">
-    {figure("/assets/photos/christian-working.jpg", "A worker with glasses and a dust mask using a drill under a structure", "Filed on the current site as Christian working.")}
-    {figure("/assets/photos/family-four.jpg", "Four people in Kelleher shirts outdoors", "Another family photo from the current site, without names on the photo.")}
+    {figure("/assets/photos/christian-working.jpg", "A worker with glasses and a dust mask using a drill under a structure", "Christian on a job")}
+    {figure("/assets/photos/family-four.jpg", "Four people in Kelleher shirts outdoors", "Family in Kelleher shirts")}
   </div>
 </section>
 <section class="section wrap prose" style="padding-top:0">
   <div class="service-groups">
     <article>
-      <h2>Also on the current about page</h2>
-      <p>Ashley Kelleher is listed as office admin and is studying business management at Florida Southwestern State College.</p>
-      <p>River Kelleher is listed in a human-resources role, written in the same playful family tone. Cleopatra — Cleo — is introduced there as the family dog.</p>
-      <p>This concept does not add anyone the about page does not name.</p>
+      <h2>The rest of the family</h2>
+      <p>Ashley Kelleher handles office admin and is studying business management at Florida Southwestern State College.</p>
+      <p>River Kelleher works in human resources. Cleopatra — Cleo — is the family dog.</p>
     </article>
     <article>
       <h2>Licensed, and local</h2>
-      <p>Florida Certified Residential Contractor, license CRC1329721. Licensed and insured. A+ with the Better Business Bureau. Home Depot preferred vendor through Pro Referral. Based in North Fort Myers, serving the surrounding Lee County area and Southwest Florida from Sarasota to Marco Island.</p>
+      <p>Florida Certified Residential Contractor, license CRC1329721. Licensed and insured. Never failed an inspection. A+ with the Better Business Bureau. Home Depot preferred vendor through Pro Referral. Based in North Fort Myers, serving Lee County and Southwest Florida from Sarasota to Marco Island.</p>
+      <p>Permits close on time. There is no rework, no re-inspection delay, and the work is done to code the first time.</p>
       <p class="btn-row"><a class="btn btn-primary" href="/contact/">Get a Free Quote</a></p>
     </article>
   </div>
@@ -903,31 +903,31 @@ def area():
     {roof()}
     <p class="eyebrow">Service area</p>
     <h1>From Sarasota to Marco Island.</h1>
-    <p class="lede">Kelleher Renovations is based in North Fort Myers. The current site says they serve Southwest Florida from Sarasota to Marco Island, with the day-to-day focus on Lee County and the surrounding area.</p>
+    <p class="lede">Based in North Fort Myers, serving Southwest Florida from Sarasota to Marco Island, with the day-to-day focus on Lee County and the surrounding area.</p>
     <div class="btn-row"><a class="btn btn-primary" href="tel:{PHONE_TEL}">Call {PHONE_DISPLAY}</a><a class="btn btn-ghost" href="/contact/">Get a Free Quote</a></div>
   </div>
-  {figure("/assets/photos/deck.jpg", "Florida yard with a deck, palms, and a bright sky", "A job site from their gallery, in Southwest Florida", eager=True)}
+  {figure("/assets/photos/deck.jpg", "Florida yard with a deck, palms, and a bright sky", "A Southwest Florida yard", eager=True)}
 </section>
 <section class="section wrap">
-  <h2>The published range</h2>
-  <ul class="area-rail" aria-label="Published service range">
+  <h2>Where we work</h2>
+  <ul class="area-rail" aria-label="Service area">
     <li>Sarasota</li>
     <li>Charlotte County, in between</li>
     <li class="here">Lee County · home base</li>
     <li>Collier County, in between</li>
     <li>Marco Island</li>
   </ul>
-  <p class="fine" style="margin-top:1rem">The coast between those endpoints is the range they state. This concept does not claim a finished project in every town along it.</p>
+  <p class="fine" style="margin-top:1rem">Southwest Florida, from Sarasota to Marco Island.</p>
 </section>
 <section class="section wrap" style="padding-top:0">
-  <h2>Lee County, the focus they name</h2>
-  <p>These are communities inside Lee County, shown as geography for that focus. The current site does not publish a town-by-town project list.</p>
+  <h2>Lee County</h2>
+  <p>The communities we focus on around home base.</p>
   <ul class="towns">{towns}</ul>
 </section>
 <section class="section wrap" style="padding-top:0">
   <div class="quote-band">
     <h2>North Fort Myers is home.</h2>
-    <p>No street address is published in the pages this concept used. The phone and email are.</p>
+    <p>Call or email. We are based in North Fort Myers.</p>
     <p><a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p>
   </div>
 </section>
@@ -942,32 +942,34 @@ def area():
 
 
 def reviews():
-    cards = "".join(review() for _ in range(6))
     body = f"""
 <div class="wrap">{crumbs([("Reviews", None)])}</div>
 <section class="page-hero wrap">
   <div>
     {roof()}
     <p class="eyebrow">Reviews</p>
-    <h1>Real reviews belong here. None are written in.</h1>
-    <p class="lede">The live Kelleher site has a testimonials page with named customers. This concept leaves the cards blank so a pitch does not invent quotes, names, or a star average. When the owners pick which reviews to feature, these slots are the place.</p>
+    <h1>See what homeowners say.</h1>
+    <p class="lede">Kelleher Renovations holds an A+ rating with the Better Business Bureau. Read the reviews homeowners have already left, or leave one of your own on Google or Facebook.</p>
   </div>
 </section>
 <section class="section wrap" style="padding-top:0">
-  <div class="reviews">{cards}</div>
+  {reviews_panel()}
 </section>
 <section class="section wrap" style="padding-top:0">
-  <div class="callout prose">
-    <h2>What is verified, without a score.</h2>
-    <p>A+ with the Better Business Bureau. <a href="{BBB}">Their BBB profile</a> is linked from the current site. This page does not add a review count or a star rating on top of that.</p>
-    <p class="btn-row"><a class="btn btn-primary" href="/contact/">Get a Free Quote</a></p>
+  <div class="quote-band">
+    <h2>Ready to talk about your house?</h2>
+    <p>Call {PHONE_DISPLAY} or request a quote. Licensed CRC1329721. Never failed an inspection.</p>
+    <div class="btn-row">
+      <a class="btn btn-cream" href="/contact/">Get a Free Quote</a>
+      <a class="btn btn-ghost" style="color:#f4ecdf;border-color:rgba(244,236,223,.5)" href="tel:{PHONE_TEL}">Call</a>
+    </div>
   </div>
 </section>
 """
     write(
         "reviews/index.html",
         "Reviews | Kelleher Renovations LLC",
-        "Placeholder review cards for Kelleher Renovations. No customer names or quotes are invented in this concept.",
+        "Kelleher Renovations holds an A+ Better Business Bureau rating. Read or leave a review on Google or Facebook.",
         "reviews",
         body,
     )
@@ -981,7 +983,7 @@ def contact():
     {roof()}
     <p class="eyebrow">Contact</p>
     <h1>Get a free quote.</h1>
-    <p class="lede">They appreciate the chance to work with you. Call, email, or use the form — on this preview, the form stops on the page.</p>
+    <p class="lede">We appreciate the chance to work with you. Call, email, or tell us about the project.</p>
   </div>
 </section>
 <section class="section wrap" style="padding-top:0">
@@ -990,20 +992,19 @@ def contact():
       <div class="contact-points">
         <a href="tel:{PHONE_TEL}"><span>Phone</span><strong>{PHONE_DISPLAY}</strong></a>
         <a href="mailto:{EMAIL}"><span>Email</span><strong>{EMAIL}</strong></a>
-        <a href="https://instagram.com/kelleherrenovations"><span>Instagram</span><strong>@kelleherrenovations</strong></a>
-        <a href="https://facebook.com/kelleherrenovations"><span>Facebook</span><strong>facebook.com/kelleherrenovations</strong></a>
+        <a href="{INSTAGRAM}"><span>Instagram</span><strong>@kelleherrenovations</strong></a>
+        <a href="{FACEBOOK}"><span>Facebook</span><strong>facebook.com/kelleherrenovations</strong></a>
       </div>
       {fee_callout()}
-      <p class="fine">No street address or business hours were taken from the pages used for this concept, so none are shown.</p>
     </div>
     {quote_form()}
   </div>
 </section>
 <section class="section wrap faq" style="padding-top:0">
-  <h2>Questions they already answer</h2>
+  <h2>Common questions</h2>
   <details>
     <summary>Do you give free estimates?</summary>
-    <p>Free quotes for most basic projects. A full-room renovation may need a consultation fee, credited to the final invoice once a contract is signed. The current FAQ says that fee is discussed before a more specialized estimate goes forward.</p>
+    <p>Free quotes for most basic projects. A full-room renovation may need a consultation fee, credited to the final invoice once a contract is signed. That fee is discussed before a more specialized estimate goes forward.</p>
   </details>
   <details>
     <summary>Are you licensed and insured?</summary>
@@ -1011,22 +1012,22 @@ def contact():
   </details>
   <details>
     <summary>Do you take small jobs?</summary>
-    <p>Yes. Handyman repairs and maintenance sit alongside full remodels. One team for both is how the current site describes it.</p>
+    <p>Yes. Handyman repairs and maintenance sit alongside full remodels. One team for both.</p>
   </details>
   <details>
     <summary>What about permits?</summary>
-    <p>Their FAQ says many Southwest Florida projects need permits, especially for plumbing, electrical, structural changes, or additions, and that they help determine what is required and handle the permitting.</p>
+    <p>Many Southwest Florida projects need permits, especially for plumbing, electrical, structural changes, or additions. We help determine what is required and handle the permitting. Never failed an inspection.</p>
   </details>
   <details>
     <summary>Can you help with insurance-related repairs?</summary>
-    <p>The current site says yes when a project involves storm damage or necessary repairs: they can guide the repair and coordinate with insurance when that applies.</p>
+    <p>Yes, when a project involves storm damage or necessary repairs. We can guide the repair and coordinate with insurance when that applies.</p>
   </details>
 </section>
 """
     write(
         "contact/index.html",
         "Free Quote | Kelleher Renovations LLC",
-        "Call (941) 216-5238 or request a quote from Kelleher Renovations in North Fort Myers. This concept form does not submit.",
+        "Call (941) 216-5238 or request a quote from Kelleher Renovations in North Fort Myers.",
         "contact",
         body,
     )

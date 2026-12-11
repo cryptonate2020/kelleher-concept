@@ -1,6 +1,6 @@
-# Kelleher Renovations — concept preview
+# Kelleher Renovations
 
-A private, multi-page redesign mockup for pitching to the owners of Kelleher Renovations LLC. It is not the company's live website. The quote form does not send anything. Every page keeps its `noindex, nofollow` robots meta tag, `robots.txt` disallows all crawlers, and the Concept preview banner stays on each page.
+The Kelleher Renovations website. Quote forms confirm on the page. Every page keeps a `noindex, nofollow` robots meta tag, and `robots.txt` disallows all crawlers. Photo credits stay in `IMAGE_CREDITS.md` and are not linked from the pages.
 
 ## View it
 
