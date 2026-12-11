@@ -37,6 +37,8 @@ Photo sources for this repository. Kelleher photos and the logo come from the pu
 | assets/photos/appliance-microwave.jpg | IMG_3162.jpg |
 | assets/photos/christian-working.jpg | christian working.jpg |
 | assets/photos/team.jpg | kr fam.png |
+| images/team/kelleher-team.jpg | Approved retouched team photo, supplied for this site. No individual names are attached. |
+| images/team/kelleher-team-800.jpg | 800px-wide copy of that same photo |
 | assets/photos/family-four.jpg | IMG_4340.jpg |
 
 A low-resolution `flooring.jpg` from the same gallery was downloaded and not used. Instagram-style posts with meme text, holiday snapshots, and personal photos were also left out.

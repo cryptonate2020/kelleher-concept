@@ -45,7 +45,16 @@ def relativize_root_paths(html_text, page_rel):
         attr, url = match.group(1), match.group(2)
         return f'{attr}="{root_to_relative(page_dir, url)}"'
 
-    return _ROOT_ATTR.sub(repl, html_text)
+    text = _ROOT_ATTR.sub(repl, html_text)
+
+    def srcset_repl(match):
+        def url_repl(url_match):
+            return url_match.group(1) + root_to_relative(page_dir, url_match.group(2))
+
+        value = re.sub(r"(^|[\s,])(/[^,\s]+)", url_repl, match.group(1))
+        return f'srcset="{value}"'
+
+    return re.sub(r'\bsrcset="([^"]*)"', srcset_repl, text)
 
 
 PHONE_DISPLAY = "(941) 216-5238"
@@ -191,15 +200,31 @@ def size_of(src):
         return im.size
 
 
-def figure(src, alt, caption, stock=False, wide=False, eager=False):
+def figure(src, alt, caption, stock=False, wide=False, eager=False, srcset=None, sizes=None, link=None, shot=None):
     del stock  # credits live in IMAGE_CREDITS.md, not on the page
     w, h = size_of(src)
-    classes = "figure wide" if wide else "figure"
+    classes = "figure"
+    if wide:
+        classes += " wide"
+    if shot:
+        classes += f" {shot}"
     loading = "eager" if eager else "lazy"
     fetch = ' fetchpriority="high"' if eager else ""
+    extra = ""
+    if srcset:
+        pairs = ", ".join(f"{html.escape(path)} {width}w" for path, width in srcset)
+        extra += f' srcset="{pairs}"'
+    if sizes:
+        extra += f' sizes="{html.escape(sizes, quote=True)}"'
+    img = (
+        f'<img src="{html.escape(src)}" alt="{html.escape(alt, quote=True)}" '
+        f'width="{w}" height="{h}" loading="{loading}" decoding="async"{fetch}{extra}>'
+    )
+    if link:
+        img = f'<a href="{html.escape(link)}">{img}</a>'
     return f"""<figure class="{classes}">
   <div class="frame">
-    <img src="{html.escape(src)}" alt="{html.escape(alt, quote=True)}" width="{w}" height="{h}" loading="{loading}" decoding="async"{fetch}>
+    {img}
   </div>
   <figcaption>{html.escape(caption)}</figcaption>
 </figure>"""
@@ -435,7 +460,15 @@ def home():
 </section>
 <section class="section wrap" style="padding-top:0">
   <div class="split">
-    {figure("/assets/photos/team.jpg", "Five people in matching Kelleher Renovations shirts in front of a stone wall", "The Kelleher team")}
+    {figure(
+        "/images/team/kelleher-team-800.jpg",
+        "The Kelleher Renovations team",
+        "The Kelleher Renovations team",
+        srcset=[("/images/team/kelleher-team-800.jpg", 800), ("/images/team/kelleher-team.jpg", 1280)],
+        sizes="(min-width: 720px) 46vw, 100vw",
+        link="/about/",
+        shot="team-shot",
+    )}
     <div>
       {roof()}
       <p class="eyebrow">The family</p>
@@ -845,7 +878,15 @@ def about():
     <h1>A North Fort Myers family business.</h1>
     <p class="lede">What started as weekend projects for friends and family became Kelleher Renovations under Sean Kelleher. The company’s own line is that the work should make you feel like family.</p>
   </div>
-  {figure("/assets/photos/team.jpg", "The Kelleher Renovations team in matching shirts against a stone wall", "The Kelleher team", eager=True)}
+  {figure(
+      "/images/team/kelleher-team.jpg",
+      "The Kelleher Renovations team",
+      "The Kelleher Renovations team",
+      eager=True,
+      srcset=[("/images/team/kelleher-team-800.jpg", 800), ("/images/team/kelleher-team.jpg", 1280)],
+      sizes="(min-width: 720px) 46vw, 100vw",
+      shot="team-shot",
+  )}
 </section>
 <section class="section wrap">
   <blockquote class="pull">
